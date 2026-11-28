@@ -33,11 +33,21 @@ function(build_pybundle name)
 	#		${CMAKE_SOURCE_DIR}/src/external/python/2.6/Python-2.6.9
 	#	)
 	#elseif (BUNDLE_PYTHON_VERSION STREQUAL "2.7")
+	set(bundle_definitions "")
 	if (BUNDLE_PYTHON_VERSION STREQUAL "2.7")
 		set(suffix "_py27")
 		include_directories(
 			${CMAKE_SOURCE_DIR}/src/external/python/2.7/Python-2.7.16/Include
 			${CMAKE_SOURCE_DIR}/src/external/python/2.7/Python-2.7.16
+		)
+	elseif (BUNDLE_PYTHON_VERSION STREQUAL "3.13")
+		set(suffix "_py313")
+		set(bundle_definitions HAVE_CONFIG_H)
+		include_directories(
+			${CMAKE_BINARY_DIR}/src/external/python3
+			${CMAKE_SOURCE_DIR}/src/external/python3/cpython/Include
+			${CMAKE_SOURCE_DIR}/src/external/python3/cpython/Include/internal
+			${CMAKE_SOURCE_DIR}/src/external/python3/cpython
 		)
 	else()
 		message(FATAL_ERROR "Unknown Python version set: ${BUNDLE_PYTHON_VERSION}")
@@ -45,6 +55,9 @@ function(build_pybundle name)
 
 	set(full_name "${name}${suffix}")
 	add_darling_bundle("${full_name}" "" ${BUNDLE_SOURCES})
+	if (bundle_definitions)
+		target_compile_definitions("${full_name}" PRIVATE ${bundle_definitions})
+	endif ()
 
 	if (BUNDLE_FAT)
 		make_fat("${full_name}")
