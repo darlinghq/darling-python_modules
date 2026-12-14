@@ -2,7 +2,7 @@
 
 ## Upstream URL
 
-https://github.com/apple-oss-distributions/python_modules/tree/python_modules-61.140.1
+https://github.com/apple-oss-distributions/python_modules/tree/python_modules-92
 
 ## Updating Source
 
