@@ -12,6 +12,7 @@ override PYTHONPATH := $(TMPPYTHON):$(PYTHONPATH)
 export PYTHONPATH
 override PATH := $(TMPPREFIX)/bin:$(PATH)
 export PATH
+export CFLAGS=-Wno-implicit-function-declaration
 
 include ../Makefile.inc
 
@@ -32,11 +33,13 @@ custompatching:
 	ed - $(DIR)/scipy/sparse/linalg/isolve/iterative/FWRAPPERS/wrap_veclib_c.c < veclib_cabi_c.c.ed
 	ed - $(DIR)/scipy/stats/mvn.pyf < scipy_stats_mvn.pyf.ed
 	ed - $(DIR)/scipy/stats/mvndst.f < scipy_stats_mvndst.f.ed
-	sed 's,XXXXX,$(TMPPREFIX),' setup.cfg > $(DIR)/setup.cfg
+	sed -e 's,@SDKROOT@,$(SDKROOT),g' -e 's,@INCLUDEPYTHONVERS@,$(INCLUDEPYTHONVERS),g' $(SRCROOT)/Modules/setup.py-config.ed | ed - $(DIR)/setup.py
+	sed 's,XXXXX,$(TMPPREFIX),' setup.cfg >> $(DIR)/setup.cfg
 	mkdir -p $(TMPPYTHON)
 	ditto $(PP)/numpy $(NUMPY)
 	cp f2c.py $(FCOMPILER)
 	ed - $(FCOMPILER)/__init__.py < numpy_distutils_fcompiler___init__.py.ed
+	( cd $(DIR) ; patch -p1 ) < 103310602-compilier-fixes.diff
 
 postinstall:
 	cp -f $(DIR)/LICENSE.txt $(OSL)/$(NAME)-$(VERSION).txt
